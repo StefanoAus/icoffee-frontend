@@ -1,0 +1,104 @@
+<div class="container">
+  <div class="card">
+    <div class="header">
+      <h2>Gestione menu</h2>
+      <div class="actions">
+        <button class="secondary" (click)="goToGroups()">Gestione gruppi</button>
+        <button class="secondary" (click)="goToUsers()">Gestione utenti</button>
+        <button (click)="goBack()">Dashboard</button>
+      </div>
+    </div>
+    <p>Definisci le bevande e i cibi disponibili per l'ordine quotidiano, con le relative varianti.</p>
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+    <div *ngIf="loading" class="muted">Caricamento del menu...</div>
+
+    <div class="menu-grid">
+      <div class="menu-panel">
+        <h3>Bevande</h3>
+        <div class="form-grid">
+          <input name="newDrink" placeholder="Nome bevanda" [(ngModel)]="newItem.drinks.name" />
+          <input name="newDrinkOption" placeholder="Variante" [(ngModel)]="newItem.drinks.option" />
+          <button class="full" (click)="createItem('drinks')">Aggiungi bevanda</button>
+        </div>
+        <ul class="menu-list">
+          <li *ngFor="let drink of menu.drinks; trackBy: trackByName">
+            <div *ngIf="!isEditing('drinks', drink.name)" class="menu-row">
+              <div>
+                <strong>{{ drink.name }}</strong>
+                <div class="muted">Varianti: {{ drink.options.join(', ') }}</div>
+              </div>
+              <div class="actions">
+                <button (click)="startEdit('drinks', drink)">Modifica</button>
+                <button class="danger" (click)="deleteItem('drinks', drink.name)">Elimina</button>
+              </div>
+            </div>
+            <ng-container *ngIf="isEditing('drinks', drink.name) && editing as state">
+              <div class="menu-edit">
+                <input name="editDrink-{{ drink.name }}" placeholder="Nome bevanda" [(ngModel)]="state.name" />
+                <div class="options-edit">
+                  <div class="option-row" *ngFor="let opt of state.options; let idx = index">
+                    <input name="drinkOption-{{ drink.name }}-{{ idx }}" [(ngModel)]="state.options[idx]" />
+                    <button type="button" class="secondary" (click)="removeOption(idx)">Rimuovi</button>
+                  </div>
+                  <div class="option-row new-option">
+                    <input name="newDrinkOptionEdit-{{ drink.name }}" placeholder="Nuova variante" [(ngModel)]="state.newOption" />
+                    <button type="button" (click)="addOption()">Aggiungi variante</button>
+                  </div>
+                </div>
+                <div class="buttons">
+                  <button (click)="saveEdit()">Salva</button>
+                  <button type="button" class="secondary" (click)="cancelEdit()">Annulla</button>
+                </div>
+              </div>
+            </ng-container>
+          </li>
+        </ul>
+        <p class="muted" *ngIf="!loading && menu.drinks.length === 0">Nessuna bevanda presente.</p>
+      </div>
+
+      <div class="menu-panel">
+        <h3>Cibi</h3>
+        <div class="form-grid">
+          <input name="newFood" placeholder="Nome cibo" [(ngModel)]="newItem.foods.name" />
+          <input name="newFoodOption" placeholder="Variante" [(ngModel)]="newItem.foods.option" />
+          <button class="full" (click)="createItem('foods')">Aggiungi cibo</button>
+        </div>
+        <ul class="menu-list">
+          <li *ngFor="let food of menu.foods; trackBy: trackByName">
+            <div *ngIf="!isEditing('foods', food.name)" class="menu-row">
+              <div>
+                <strong>{{ food.name }}</strong>
+                <div class="muted">Varianti: {{ food.options.join(', ') }}</div>
+              </div>
+              <div class="actions">
+                <button (click)="startEdit('foods', food)">Modifica</button>
+                <button class="danger" (click)="deleteItem('foods', food.name)">Elimina</button>
+              </div>
+            </div>
+            <ng-container *ngIf="isEditing('foods', food.name) && editing as state">
+              <div class="menu-edit">
+                <input name="editFood-{{ food.name }}" placeholder="Nome cibo" [(ngModel)]="state.name" />
+                <div class="options-edit">
+                  <div class="option-row" *ngFor="let opt of state.options; let idx = index">
+                    <input name="foodOption-{{ food.name }}-{{ idx }}" [(ngModel)]="state.options[idx]" />
+                    <button type="button" class="secondary" (click)="removeOption(idx)">Rimuovi</button>
+                  </div>
+                  <div class="option-row new-option">
+                    <input name="newFoodOptionEdit-{{ food.name }}" placeholder="Nuova variante" [(ngModel)]="state.newOption" />
+                    <button type="button" (click)="addOption()">Aggiungi variante</button>
+                  </div>
+                </div>
+                <div class="buttons">
+                  <button (click)="saveEdit()">Salva</button>
+                  <button type="button" class="secondary" (click)="cancelEdit()">Annulla</button>
+                </div>
+              </div>
+            </ng-container>
+          </li>
+        </ul>
+        <p class="muted" *ngIf="!loading && menu.foods.length === 0">Nessun cibo presente.</p>
+      </div>
+    </div>
+  </div>
+</div>

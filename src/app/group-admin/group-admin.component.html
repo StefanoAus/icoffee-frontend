@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="card">
+    <div class="header">
+      <h2>Gestione gruppi</h2>
+      <div class="actions">
+        <button class="secondary" (click)="goToMenu()">Gestione menu</button>
+        <button class="secondary" (click)="goToUsers()">Gestione utenti</button>
+        <button (click)="goBack()">Dashboard</button>
+      </div>
+    </div>
+    <p>Qui puoi creare nuovi gruppi, rinominare quelli esistenti o eliminarli. Le modifiche hanno effetto immediato.</p>
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+    <h3>Nuovo gruppo</h3>
+    <div class="form-grid">
+      <input name="newGroupName" placeholder="Nome del nuovo gruppo" [(ngModel)]="newGroupName" />
+      <button class="full" (click)="addGroup()">Aggiungi gruppo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="header">
+      <h3>Gruppi esistenti</h3>
+      <span *ngIf="loading">Caricamento...</span>
+    </div>
+    <ul class="group-list">
+      <li *ngFor="let group of groups">
+        <div *ngIf="editingGroup !== group" class="group-row">
+          <span>{{ group }}</span>
+          <div class="actions">
+            <button (click)="startEdit(group)">Rinomina</button>
+            <button class="danger" (click)="deleteGroup(group)">Elimina</button>
+          </div>
+        </div>
+        <div *ngIf="editingGroup === group" class="group-row editing">
+          <input name="renameGroup-{{ group }}" [(ngModel)]="renameGroupName" />
+          <div class="actions">
+            <button (click)="saveEdit()">Salva</button>
+            <button type="button" class="secondary" (click)="cancelEdit()">Annulla</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <p class="muted" *ngIf="!loading && groups.length === 0">Nessun gruppo presente al momento.</p>
+  </div>
+</div>

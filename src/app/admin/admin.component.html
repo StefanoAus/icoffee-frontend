@@ -1,0 +1,95 @@
+<div class="container">
+  <div class="card">
+    <div class="header">
+      <h2>Pannello amministrativo</h2>
+      <button (click)="goBack()">Torna alla dashboard</button>
+    </div>
+    <p>Da qui puoi aggiungere, modificare o rimuovere gli utenti e gestire i loro ruoli.</p>
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+    <div class="group-cta">
+      <div class="header">
+        <h3>Gestione gruppi</h3>
+      </div>
+      <p class="muted">Apri la pagina dedicata per creare, rinominare o eliminare i gruppi disponibili.</p>
+      <button routerLink="/admin/groups">Vai alla gestione gruppi</button>
+    </div>
+
+    <div class="group-cta">
+      <div class="header">
+        <h3>Gestione menu</h3>
+      </div>
+      <p class="muted">Configura bevande e cibi con le relative varianti disponibili per gli ordini.</p>
+      <button (click)="goToMenu()">Vai alla gestione menu</button>
+    </div>
+
+    <h3>Nuovo utente</h3>
+    <div class="form-grid">
+      <input name="newUsername" placeholder="Username" [(ngModel)]="newUser.username" />
+      <input name="newPassword" type="password" placeholder="Password" [(ngModel)]="newUser.password" />
+      <select name="newGroup" [(ngModel)]="newUser.group">
+        <option value="" disabled>Seleziona un gruppo</option>
+        <option *ngFor="let group of groups" [value]="group">{{ group }}</option>
+      </select>
+      <select name="newRole" [(ngModel)]="newUser.role">
+        <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+      </select>
+      <button class="full" (click)="addUser()" [disabled]="groups.length === 0">Aggiungi utente</button>
+    </div>
+    <p class="muted" *ngIf="groups.length === 0">Definisci almeno un gruppo nella pagina dedicata prima di creare nuovi utenti.</p>
+  </div>
+
+  <div class="card">
+    <div class="header">
+      <h3>Utenti registrati</h3>
+      <span *ngIf="loading">Caricamento...</span>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Gruppo</th>
+          <th>Ruolo</th>
+          <th>Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let u of users">
+          <tr *ngIf="editingUser !== u.username">
+            <td>{{ u.username }}</td>
+            <td>{{ u.group }}</td>
+            <td><span class="badge" [class.badge-admin]="u.role === 'admin'">{{ u.role }}</span></td>
+            <td class="actions">
+              <button (click)="startEdit(u)">Modifica</button>
+              <button class="danger" (click)="deleteUser(u.username)">Elimina</button>
+            </td>
+          </tr>
+          <tr *ngIf="editingUser === u.username" class="edit-row">
+            <td>{{ u.username }}</td>
+            <td>
+              <select name="editGroup-{{ u.username }}" [(ngModel)]="editData.group">
+                <option *ngFor="let group of groups" [value]="group">{{ group }}</option>
+              </select>
+            </td>
+            <td>
+              <select name="editRole-{{ u.username }}" [(ngModel)]="editData.role">
+                <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+              </select>
+            </td>
+            <td>
+              <div class="edit-actions">
+                <input name="editPassword-{{ u.username }}" type="password" placeholder="Nuova password (opzionale)" [(ngModel)]="editData.password" />
+                <div class="buttons">
+                  <button (click)="saveEdit()">Salva</button>
+                  <button type="button" class="secondary" (click)="cancelEdit()">Annulla</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+    <div *ngIf="!loading && users.length === 0" style="color:#666;">Non ci sono utenti registrati.</div>
+  </div>
+</div>
